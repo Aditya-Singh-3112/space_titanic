@@ -12,10 +12,10 @@ class DataCleaning:
         for column in FEATURE_COLUMNS:
             if column in self.train_df.columns:
                 median_value = self.train_df[column].median()
-                self.train_df[column].fillna(median_value, inplace=True)
+                self.train_df[column] = self.train_df[column].fillna(median_value)
             if column in self.test_df.columns:
                 median_value = self.test_df[column].median()
-                self.test_df[column].fillna(median_value, inplace=True)
+                self.test_df[column] = self.test_df[column].fillna(median_value)
 
     def encode_categorical_features(self):
         categorical_columns = self.train_df.select_dtypes(include=['object']).columns

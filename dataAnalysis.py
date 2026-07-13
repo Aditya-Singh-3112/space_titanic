@@ -6,11 +6,11 @@ matplotlib.use("Agg")
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
-from constants import TRAIN_PATH, TEST_PATH, TARGET_COLUMN
+from constants import CLEANED_TRAIN_PATH, CLEANED_TEST_PATH, TARGET_COLUMN
 from exceptions import ColumnNotFoundError
 
-train_df = pd.read_csv(TRAIN_PATH)
-test_df = pd.read_csv(TEST_PATH)
+train_df = pd.read_csv(CLEANED_TRAIN_PATH)
+test_df = pd.read_csv(CLEANED_TEST_PATH)
 
 
 class DataAnalysis:
@@ -46,7 +46,14 @@ class DataAnalysis:
 
     def plotCorrelationMatrix(self):
         plt.figure(figsize=(10, 8))
-        correlation_matrix = self.train_df.corr()
+        numeric_df = self.train_df.select_dtypes(include=["number", "bool"]).copy()
+
+        if numeric_df.empty or numeric_df.shape[1] < 2:
+            print("No numeric columns available for correlation analysis.")
+            plt.close()
+            return
+
+        correlation_matrix = numeric_df.corr()
         sns.heatmap(correlation_matrix, annot=True, fmt=".2f", cmap="coolwarm")
         plt.title("Correlation Matrix")
         plt.tight_layout()
